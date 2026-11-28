@@ -30,7 +30,10 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           export PATH="$PWD/../clang/bin:$PWD/../gcc64/bin:$PWD/../gcc32/bin:$PATH"
-          make O=out a32_eur_open_defconfig
+          ls arch/arm64/configs/ | grep -i a32
+          DEFCONFIG=$(ls arch/arm64/configs/ | grep -i "a32.*defconfig" | head -n 1)
+          echo "Usando defconfig: $DEFCONFIG"
+          make O=out "$DEFCONFIG"
           ./scripts/config --file out/.config -e KALLSYMS -e KALLSYMS_ALL -d LTO_CLANG -d CFI_CLANG
           make O=out olddefconfig
 
