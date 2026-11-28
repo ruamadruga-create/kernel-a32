@@ -1,0 +1,60 @@
+name: Compilar Kernel A32 4.14.186 APatch
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar ferramentas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unrar build-essential bc bison flex libssl-dev libelf-dev cpio zip wget git python2
+
+      - name: Baixar compilador Clang/GCC Android
+        run: |
+          git clone --depth=1 https://github.com -b lineage-19.1 gcc64
+          git clone --depth=1 https://github.com -b lineage-19.1 gcc32
+          mkdir -p clang && cd clang
+          wget -q https://googlesource.com
+          tar -xf clang-r450784d.tar.gz && rm clang-r450784d.tar.gz
+
+      - name: Extrair Kernel Samsung
+        run: |
+          unrar x Kernel.part1.rar
+          tar -xzf Kernel.tar.gz
+
+      - name: Configurar Kernel 4.14.186 + APatch
+        run: |
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export PATH="$PWD/clang/bin:$PWD/gcc64/bin:$PWD/gcc32/bin:$PATH"
+          make O=out a32_eur_open_defconfig
+          ./scripts/config --file out/.config -e KALLSYMS -e KALLSYMS_ALL -d LTO_CLANG -d CFI_CLANG
+          make O=out olddefconfig
+
+      - name: Compilar Image.gz
+        run: |
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export PATH="$PWD/clang/bin:$PWD/gcc64/bin:$PWD/gcc32/bin:$PATH"
+          make -j$(nproc) O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- Image.gz
+
+      - name: Empacotar AnyKernel3 ZIP
+        run: |
+          git clone --depth=1 https://github.com
+          cp out/arch/arm64/boot/Image.gz AnyKernel3/
+          cd AnyKernel3
+          sed -i 's/do.devicecheck=1/do.devicecheck=0/g' anykernel.sh
+          sed -i 's|/dev/block/platform/omap/omap_hsmmc.0/by-name/boot|/dev/block/by-name/boot|g' anykernel.sh
+          zip -r9 ../Kernel-A32-4.14.186-APatch.zip * -x .git README.md *placeholder
+
+      - name: Disponibilizar ZIP para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kernel-A32-4.14.186-APatch
+          path: Kernel-A32-4.14.186-APatch.zip
