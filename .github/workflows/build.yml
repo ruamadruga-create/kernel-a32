@@ -31,6 +31,7 @@ jobs:
           export PLATFORM_VERSION=13
           export ANDROID_MAJOR_VERSION=t
           export PATH="$PWD/../clang/bin:$PWD/../gcc64/bin:$PWD/../gcc32/bin:$PATH"
+          sed -i 's/-Werror=strict-prototypes//g' Makefile
           find drivers -name "Makefile" -exec sed -i 's/-Werror//g' {} +
           DEFCONFIG=$(ls arch/arm64/configs/ | grep -i "a32.*defconfig" | head -n 1)
           make O=out "$DEFCONFIG"
@@ -44,7 +45,7 @@ jobs:
           export PLATFORM_VERSION=13
           export ANDROID_MAJOR_VERSION=t
           export PATH="$PWD/../clang/bin:$PWD/../gcc64/bin:$PWD/../gcc32/bin:$PATH"
-          make -j$(nproc) O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- KCFLAGS="-Wno-error -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast" Image.gz
+          make -j$(nproc) O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- KCFLAGS="-Wno-error -Wno-strict-prototypes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast" Image.gz
 
       - name: Empacotar AnyKernel3 ZIP
         run: |
