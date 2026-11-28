@@ -17,12 +17,12 @@ jobs:
           GH="https://github.com"
           git clone --depth=1 -b stock/A325FXXSADXG1 "$GH/ahnet-69/android_kernel_samsung_a32.git" kernel
 
-      - name: Baixar compilador Clang/GCC Android
+      - name: Baixar compilador Clang 11/GCC Android
         run: |
           GH="https://github.com"
           git clone --depth=1 "$GH/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9.git" -b lineage-19.1 gcc64
           git clone --depth=1 "$GH/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9.git" -b lineage-19.1 gcc32
-          git clone --depth=1 "$GH/EmanuelCN/zyc_clang-14.git" clang
+          git clone --depth=1 "$GH/crdroidandroid/android_prebuilts_clang_host_linux-x86_clang-r383902.git" -b 11.0 clang
 
       - name: Configurar Kernel 4.14.186 + APatch
         working-directory: kernel
@@ -30,11 +30,9 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           export PATH="$PWD/../clang/bin:$PWD/../gcc64/bin:$PWD/../gcc32/bin:$PATH"
-          ls arch/arm64/configs/ | grep -i a32
           DEFCONFIG=$(ls arch/arm64/configs/ | grep -i "a32.*defconfig" | head -n 1)
-          echo "Usando defconfig: $DEFCONFIG"
           make O=out "$DEFCONFIG"
-          ./scripts/config --file out/.config -e KALLSYMS -e KALLSYMS_ALL -d LTO_CLANG -d CFI_CLANG
+          ./scripts/config --file out/.config -e KALLSYMS -e KALLSYMS_ALL -d LTO_CLANG -d CFI_CLANG -d RKP -d KDP -d UH -d DEFEX
           make O=out olddefconfig
 
       - name: Compilar Image.gz
@@ -43,7 +41,7 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           export PATH="$PWD/../clang/bin:$PWD/../gcc64/bin:$PWD/../gcc32/bin:$PATH"
-          make -j$(nproc) O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- Image.gz
+          make -j$(nproc) O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- KCFLAGS="-Wno-error" Image.gz
 
       - name: Empacotar AnyKernel3 ZIP
         run: |
