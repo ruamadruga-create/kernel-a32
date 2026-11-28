@@ -17,12 +17,12 @@ jobs:
           GH="https://github.com"
           git clone --depth=1 -b stock/A325FXXSADXG1 "$GH/ahnet-69/android_kernel_samsung_a32.git" kernel
 
-      - name: Baixar compilador Clang 11/GCC Android
+      - name: Baixar compilador Clang 12/GCC Android
         run: |
           GH="https://github.com"
           git clone --depth=1 "$GH/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9.git" -b lineage-19.1 gcc64
           git clone --depth=1 "$GH/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9.git" -b lineage-19.1 gcc32
-          git clone --depth=1 "$GH/crdroidandroid/android_prebuilts_clang_host_linux-x86_clang-r383902.git" -b 11.0 clang
+          git clone --depth=1 "$GH/LineageOS/android_prebuilts_clang_kernel_linux-x86_clang-r416183b.git" -b lineage-20.0 clang
 
       - name: Configurar Kernel 4.14.186 + APatch
         working-directory: kernel
