@@ -15,7 +15,6 @@ jobs:
       - name: Baixar Kernel Oficial Samsung A32 4.14.186
         run: |
           git clone --depth=1 https://github.com kernel
-          cd kernel
 
       - name: Baixar compilador Clang/GCC Android
         run: |
